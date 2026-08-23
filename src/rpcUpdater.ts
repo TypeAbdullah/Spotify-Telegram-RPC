@@ -42,26 +42,22 @@ export function startRpcUpdater(client: TelegramClient) {
           // For simplicity and speed, we can edit the text if we used text, but since we used sendPhoto,
           // we should use editMessageMedia.
           
-          await client.editMessageMedia(
-             {
-               chatId: user.activeRpcMessage.chatId,
-               message: user.activeRpcMessage.messageId
-             },
-             {
+          await client.editMessage({
+             chatId: user.activeRpcMessage.chatId,
+             message: user.activeRpcMessage.messageId,
+             media: {
                type: 'photo',
                file: albumCover || 'https://developer.spotify.com/assets/branding-guidelines/icon3@2x.png'
              },
-             {
-               caption,
-               parseMode: 'markdown',
-               replyMarkup: {
-                 type: 'inline',
-                 buttons: [[
-                   { type: 'url', text: 'Listen on Spotify', url: trackUrl }
-                 ]]
-               }
-             }
-          );
+             text: caption,
+             parseMode: 'markdown',
+             replyMarkup: {
+               type: 'inline',
+               buttons: [[
+                 { type: 'url', text: 'Listen on Spotify', url: trackUrl } as any
+               ]]
+             } as any
+          } as any);
         } catch (e: any) {
           // If message is deleted, we should clear it from db to prevent errors
           if (e.message && e.message.includes('MESSAGE_ID_INVALID')) {
